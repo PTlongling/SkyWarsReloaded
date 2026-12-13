@@ -30,6 +30,8 @@ public class PlayerJoinListener implements Listener {
     public void onJoin(final PlayerJoinEvent event) {
 
         final Player player = event.getPlayer();
+        String joinMessage = ExtConfig.get().getJoinMessage();
+        event.setJoinMessage(joinMessage.isEmpty() ? null : ExtConfig.color(joinMessage.replace("{player}", player.getName())));
 
         new BukkitRunnable() {
             @Override

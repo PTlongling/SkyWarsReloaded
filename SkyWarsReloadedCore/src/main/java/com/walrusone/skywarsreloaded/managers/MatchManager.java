@@ -636,7 +636,10 @@ public class MatchManager {
 
             // Make sure winners are placed #1
             winners.setPlace(1);
-            gameMap.getEloTracker().teamPlaced(winners);
+            // A game ended by the server shutting down (players removed in onDisable) is not rated
+            if (plugin.isEnabled()) {
+                gameMap.getEloTracker().teamPlaced(winners);
+            }
 
             // Losers
             for (TeamCard teamCard : gameMap.getTeamCards()) {
@@ -654,6 +657,12 @@ public class MatchManager {
                         OfflineStatUpdater.update(pLoserUuid, stats -> stats.setLosts(stats.getLosses() + 1));
                     }
                 }
+            }
+
+            // Announce the win to the whole server once (not once per member of the winning team)
+            if (SkyWarsReloaded.getCfg().enableWinMessage()) {
+                server.broadcastMessage(new Messaging.MessageFormatter()
+                        .setVariable("player1", winner).setVariable("map", map).format("game.broadcast-win"));
             }
 
             // Winners
@@ -686,10 +695,6 @@ public class MatchManager {
                         Bukkit.getPluginManager().callEvent(new SkyWarsWinEvent(winnerData, gameMap));
                     }
 
-                    if (SkyWarsReloaded.getCfg().enableWinMessage()) {
-                        server.broadcastMessage(new Messaging.MessageFormatter()
-                                .setVariable("player1", winner).setVariable("map", map).format("game.broadcast-win"));
-                    }
                     if (SkyWarsReloaded.getCfg().titlesEnabled()) {
                         Util.get().sendTitle(pWinner, 5, 80, 5, new Messaging.MessageFormatter().format("titles.endgame-title-won"), new Messaging.MessageFormatter().format("titles.endgame-subtitle-won"));
                     }

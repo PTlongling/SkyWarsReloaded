@@ -356,15 +356,21 @@ public class PlayerManager {
         if (announceToOthers) {
             // Killed by player or environment
             if (removeReason.equals(PlayerRemoveReason.DEATH)) {
-                String message;
-                if (taggerPlayer == null) {
-                    message = Util.get().getDeathMessage(deathCause, false, playerRemoved, null);
-                } else {
-                    message = Util.get().getDeathMessage(deathCause, true, playerRemoved, taggerPlayer);
+                // Same rule as the kill credit: hit by a player within the last 10 seconds
+                // Shot dead: the bow kill broadcast (with the distance) replaces the normal death message
+                boolean shotDead = wasKilledByTagger && tagger.isProjectile()
+                        && deathCause == EntityDamageEvent.DamageCause.PROJECTILE;
+                if (!(shotDead && ExtConfig.get().isBowKillBroadcastEnabled())) {
+                    String message;
+                    if (!wasKilledByTagger) {
+                        message = Util.get().getDeathMessage(deathCause, false, playerRemoved, null);
+                    } else {
+                        message = Util.get().getDeathMessage(deathCause, true, playerRemoved, taggerPlayer);
+                    }
+                    this.matchManager.message(gameMap, message, null);
                 }
-                this.matchManager.message(gameMap, message, null);
                 if (wasKilledByTagger) {
-                    this.sendKillFeedback(gameMap, playerRemoved, taggerPlayer, tagger.isProjectile());
+                    this.sendKillFeedback(gameMap, playerRemoved, taggerPlayer, shotDead);
                 }
                 // Tell the player they lost the game
                 new BukkitRunnable() {
@@ -497,7 +503,8 @@ public class PlayerManager {
     }
 
     /**
-     * Bow kills are announced to the whole match with the shooting distance, other kills show a title to the killer.
+     * Players shot dead are announced to the whole match with the shooting distance; other kills (melee, knocked
+     * into the void, ...) show a title to the killer.
      */
     private void sendKillFeedback(GameMap gameMap, Player victim, Player killer, boolean projectileKill) {
         ExtConfig ext = ExtConfig.get();

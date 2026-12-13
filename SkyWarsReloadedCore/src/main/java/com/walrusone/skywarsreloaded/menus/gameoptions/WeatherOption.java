@@ -135,7 +135,15 @@ public class WeatherOption extends GameOption {
 
         if (SkyWarsReloaded.getCfg().isWeatherVoteEnabled()  && gameMap.getTimer() < 5) {
 
-            String subOptionName = weather.name().toLowerCase().replace("weather", "weather-");
+            // The message keys do not follow the vote names for sun and thunder (weather-sunny, weather-storm)
+            String subOptionName;
+            if (weather == Vote.WEATHERSUN) {
+                subOptionName = "weather-sunny";
+            } else if (weather == Vote.WEATHERTHUNDER) {
+                subOptionName = "weather-storm";
+            } else {
+                subOptionName = weather.name().toLowerCase().replace("weather", "weather-");
+            }
             String optionValue = SkyWarsReloaded.getMessaging().getMessage("items." + subOptionName);
 
             MatchManager.get().message(

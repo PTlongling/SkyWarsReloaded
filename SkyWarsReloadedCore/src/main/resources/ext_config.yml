@@ -23,6 +23,10 @@ bow_hit: '&b集中&c{target}&b造成&a{hurt_two}&b点伤害 (距离:{distance}�
 # 可用变量: {target} 死者, {player} 射手, {distance}
 bow_kill: '&c{target} 被 {player} 射死了 ({distance}米远)'
 
+# 进出服务器提示（替换原版的 "xxx joined the game"），{player} 为玩家名，留空则不显示
+join-message: '&e{player} 加入了服务器'
+quit-message: '&e{player} 离开了服务器'
+
 # /shon /shoff 提示
 shon: '&a伤害显示开启!'
 shon_e: '&c你已经开启了伤害显示,请勿重复开启!'

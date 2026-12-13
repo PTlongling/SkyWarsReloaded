@@ -126,6 +126,7 @@ public final class AutoJoinManager {
         }
         if (!isActive()) return;
         // Give the restore / lobby teleport a moment before kicking
+        if (!SkyWarsReloaded.get().isEnabled()) return;
         Bukkit.getScheduler().runTaskLater(SkyWarsReloaded.get(), () -> {
             if (player.isOnline()) player.kickPlayer(ExtConfig.color(ExtConfig.get().getKickMessage()));
         }, 5L);
@@ -184,6 +185,8 @@ public final class AutoJoinManager {
     // ---------------------------------------------------------------- joining
 
     private static void schedule(Player player, long delayTicks) {
+        // No tasks can be scheduled while the plugin is being disabled
+        if (!SkyWarsReloaded.get().isEnabled()) return;
         UUID uuid = player.getUniqueId();
         BukkitTask old = pending.remove(uuid);
         if (old != null) old.cancel();
@@ -240,6 +243,7 @@ public final class AutoJoinManager {
     // ---------------------------------------------------------------- buttons
 
     private static void sendChoiceLater(Player player, boolean dead, long delay) {
+        if (!SkyWarsReloaded.get().isEnabled()) return;
         ExtConfig ext = ExtConfig.get();
         if (ext == null || !ext.isChoiceButtons()) return;
         // Only useful where a choice changes something: single-server mode with auto join, or bungee mode

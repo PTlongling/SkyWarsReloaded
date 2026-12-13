@@ -5,6 +5,7 @@ import com.walrusone.skywarsreloaded.enums.PlayerRemoveReason;
 import com.walrusone.skywarsreloaded.game.GameMap;
 import com.walrusone.skywarsreloaded.managers.AutoJoinManager;
 import com.walrusone.skywarsreloaded.managers.PlayerStat;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
 import com.walrusone.skywarsreloaded.utilities.Party;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,6 +20,8 @@ public class PlayerQuitListener implements org.bukkit.event.Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
+        String quitMessage = ExtConfig.get().getQuitMessage();
+        event.setQuitMessage(quitMessage.isEmpty() ? null : ExtConfig.color(quitMessage.replace("{player}", player.getName())));
         final UUID uuid = player.getUniqueId();
         AutoJoinManager.onQuit(uuid);
         Party party = Party.getParty(player);

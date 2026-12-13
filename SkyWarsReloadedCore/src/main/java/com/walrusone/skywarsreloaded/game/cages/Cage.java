@@ -189,9 +189,14 @@ public abstract class Cage {
             }
 
             for (CoordLoc loc : tCard.getSpawns()) {
-                Bukkit.getScheduler().runTask(SkyWarsReloaded.get(), () -> {
+                if (SkyWarsReloaded.get().isEnabled()) {
+                    Bukkit.getScheduler().runTask(SkyWarsReloaded.get(), () -> {
+                        removeSpawnHousing(gMap, loc);
+                    });
+                } else {
+                    // Server shutting down: tasks can no longer be scheduled (the map world is deleted anyway)
                     removeSpawnHousing(gMap, loc);
-                });
+                }
             }
         }
     }

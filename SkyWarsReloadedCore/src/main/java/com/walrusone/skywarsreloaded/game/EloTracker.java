@@ -107,6 +107,8 @@ public class EloTracker {
     }
 
     private void notifyChange(UUID uuid, int change) {
+        // No tasks can be scheduled while the plugin is being disabled
+        if (!SkyWarsReloaded.get().isEnabled()) return;
         String format = ExtConfig.get().getEloChangeMessage();
         if (format == null || format.isEmpty()) return;
         // Sent after the "you lost / you won" messages

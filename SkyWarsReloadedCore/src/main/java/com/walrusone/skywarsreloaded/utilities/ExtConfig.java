@@ -65,6 +65,9 @@ public class ExtConfig {
     private GameType autoJoinGameType;
     private String autoJoinWaitingMessage;
 
+    private String joinMessage;
+    private String quitMessage;
+
     private boolean choiceButtons;
     private String promptSingle;
     private String promptBungee;
@@ -164,6 +167,9 @@ public class ExtConfig {
         autoJoinRetryDelay = Math.max(20L, num("auto-join.retry-delay", 100L));
         autoJoinGameType = AutoJoinManager.parseGameType(str("auto-join.game-type", "ALL"));
         autoJoinWaitingMessage = str("auto-join.waiting-message", "");
+
+        joinMessage = str("join-message", "");
+        quitMessage = str("quit-message", "");
 
         choiceButtons = bool("after-game.choice-buttons", true);
         promptSingle = str("after-game.prompt-single", "");
@@ -360,6 +366,17 @@ public class ExtConfig {
 
     public String getAutoJoinWaitingMessage() {
         return autoJoinWaitingMessage;
+    }
+
+    /**
+     * Server join/quit message replacing the vanilla "joined the game"; "" hides it.
+     */
+    public String getJoinMessage() {
+        return joinMessage;
+    }
+
+    public String getQuitMessage() {
+        return quitMessage;
     }
 
     public boolean isChoiceButtons() {
