@@ -268,6 +268,8 @@ public class ChatListener implements Listener {
                     .setVariable("kills", Integer.toString(ps.getKills()))
                     .setVariable("deaths", Integer.toString(ps.getDeaths()))
                     .setVariable("xp", Integer.toString(ps.getXp()))
+                    .setVariable("elo", Integer.toString(ps.getElo()))
+                    .setVariable("runcount", Integer.toString(ps.getRunCount()))
                     .setVariable("level", String.valueOf(Util.get().getPlayerLevel(player, false)))
                     .setVariable("prefix", vaultPrefix == null ? "" : vaultPrefix)
                     .setVariable("mapname", currentMap == null ? "" : currentMap.getDisplayName())

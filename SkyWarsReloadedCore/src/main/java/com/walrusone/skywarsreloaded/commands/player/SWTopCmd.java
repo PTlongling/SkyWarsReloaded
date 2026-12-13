@@ -24,18 +24,18 @@ public class SWTopCmd extends BaseCmd {
     public boolean run(CommandSender sender, Player player, String[] args) {
         String leaderType;
         if (args.length < 2) {
-            leaderType = "wins";
+            leaderType = "WINS";
         } else {
             leaderType = args[1].toUpperCase();
         }
 
         if (SkyWarsReloaded.get().getLeaderTypes().contains(leaderType)) {
-            if (!SkyWarsReloaded.getLB().loaded(LeaderType.valueOf(args[1].toUpperCase()))) {
+            if (!SkyWarsReloaded.getLB().loaded(LeaderType.valueOf(leaderType))) {
                 player.sendMessage(new Messaging.MessageFormatter().format("leaderboard.updating"));
                 return true;
             }
 
-            List<Leaderboard.LeaderData> top = SkyWarsReloaded.getLB().getTopList(LeaderType.valueOf(args[1].toUpperCase()));
+            List<Leaderboard.LeaderData> top = SkyWarsReloaded.getLB().getTopList(LeaderType.valueOf(leaderType));
 
             player.sendMessage(new Messaging.MessageFormatter().format("leaderboard.header"));
             player.sendMessage(new Messaging.MessageFormatter().format("leaderboard.header2"));
@@ -52,6 +52,7 @@ public class SWTopCmd extends BaseCmd {
                         .setVariable("kills", "" + playerData.getKills())
                         .setVariable("deaths", "" + playerData.getDeaths())
                         .setVariable("xp", "" + playerData.getXp())
+                        .setVariable("elo", "" + playerData.getElo())
                         .format("leaderboard.player-data"));
             }
 

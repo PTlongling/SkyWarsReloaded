@@ -3,8 +3,10 @@ package com.walrusone.skywarsreloaded.database;
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
 import com.walrusone.skywarsreloaded.enums.LeaderType;
 import com.walrusone.skywarsreloaded.managers.PlayerStat;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -57,6 +59,9 @@ public class DataStorage {
                 fc.set("kills", pData.getKills());
                 fc.set("deaths", pData.getDeaths());
                 fc.set("xp", pData.getXp());
+                fc.set("elo", pData.getElo());
+                fc.set("runcount", pData.getRunCount());
+                fc.set("showDamage", pData.isShowDamage());
                 fc.set("pareffect", pData.getParticleEffect());
                 fc.set("proeffect", pData.getProjectileEffect());
                 fc.set("glasscolor", pData.getGlassColor());
@@ -80,7 +85,7 @@ public class DataStorage {
 
             try {
                 String query = "UPDATE `sw_player` SET `player_name` = ?, `wins` = ?, `losses` = ?, `kills` = ?, `deaths` = ?, `xp` = ?, `pareffect` = ?, " +
-                        "`proeffect` = ?, `glasscolor` = ?,`killsound` = ?, `winsound` = ?, `taunt` = ? WHERE `uuid` = ?;";
+                        "`proeffect` = ?, `glasscolor` = ?,`killsound` = ?, `winsound` = ?, `taunt` = ?, `elo` = ?, `runcount` = ?, `showdamage` = ? WHERE `uuid` = ?;";
 
                 preparedStatement = connection.prepareStatement(query);
                 preparedStatement.setString(1, pData.getPlayerName());
@@ -95,7 +100,10 @@ public class DataStorage {
                 preparedStatement.setString(10, pData.getKillSound());
                 preparedStatement.setString(11, pData.getWinSound());
                 preparedStatement.setString(12, pData.getTaunt());
-                preparedStatement.setString(13, pData.getId());
+                preparedStatement.setInt(13, pData.getElo());
+                preparedStatement.setInt(14, pData.getRunCount());
+                preparedStatement.setBoolean(15, pData.isShowDamage());
+                preparedStatement.setString(16, pData.getId());
                 preparedStatement.executeUpdate();
 
             } catch (final SQLException sqlException) {
@@ -117,117 +125,144 @@ public class DataStorage {
         new BukkitRunnable() {
             @Override
             public void run() {
-                boolean sqlEnabled = SkyWarsReloaded.get().getConfig().getBoolean("sqldatabase.enabled");
-                if (sqlEnabled) {
-                    Database database = SkyWarsReloaded.getDb();
-
-                    if (database.checkConnection()) {
-                        SkyWarsReloaded.get().getLogger().severe("Failed to connect to the database, player data will not be loaded and will be unable to play!");
-                        return;
-                    }
-
-                    if (!database.doesPlayerExist(pData.getId())) {
-                        database.createNewPlayer(pData.getId(), pData.getPlayerName());
-                        pData.setWins(0);
-                        pData.setLosts(0);
-                        pData.setKills(0);
-                        pData.setDeaths(0);
-                        pData.setXp(0);
-                        pData.setParticleEffect("none");
-                        pData.setProjectileEffect("none");
-                        pData.setGlassColor("none");
-                        pData.setKillSound("none");
-                        pData.setWinSound("none");
-                        pData.setTaunt("none");
-                    } else {
-                        Connection connection = database.getConnection();
-                        PreparedStatement preparedStatement = null;
-                        ResultSet resultSet = null;
-
-                        try {
-                            String query = "SELECT `player_name`, `wins`, `losses`, `kills`, `deaths`, `xp`, `pareffect`, `proeffect`, `glasscolor`, `killsound`, `winsound`, `taunt` " +
-                                    "FROM `sw_player` WHERE `uuid` = ? LIMIT 1;";
-
-                            preparedStatement = connection.prepareStatement(query);
-                            preparedStatement.setString(1, pData.getId());
-                            resultSet = preparedStatement.executeQuery();
-
-                            if (resultSet != null && resultSet.next()) {
-                                String name = Bukkit.getPlayer(UUID.fromString(pData.getId())).getName();
-                                if (name == null) name = pData.getPlayerName();
-                                if (name == null) name = resultSet.getString("player_name");
-                                pData.setPlayerName(name);
-                                pData.setWins(resultSet.getInt("wins"));
-                                pData.setLosts(resultSet.getInt("losses"));
-                                pData.setKills(resultSet.getInt("kills"));
-                                pData.setDeaths(resultSet.getInt("deaths"));
-                                pData.setXp(resultSet.getInt("xp"));
-                                pData.setParticleEffect(resultSet.getString("pareffect"));
-                                pData.setProjectileEffect(resultSet.getString("proeffect"));
-                                pData.setGlassColor(resultSet.getString("glasscolor"));
-                                pData.setKillSound(resultSet.getString("killsound"));
-                                pData.setWinSound(resultSet.getString("winsound"));
-                                pData.setTaunt(resultSet.getString("taunt"));
-                            }
-
-                        } catch (final SQLException sqlException) {
-                            sqlException.printStackTrace();
-
-                        } finally {
-                            if (resultSet != null) {
-                                try {
-                                    resultSet.close();
-                                } catch (final SQLException ignored) {
-                                }
-                            }
-
-                            if (preparedStatement != null) {
-                                try {
-                                    preparedStatement.close();
-                                } catch (final SQLException ignored) {
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    try {
-                        File dataDirectory = SkyWarsReloaded.get().getDataFolder();
-                        File playerDataDirectory = new File(dataDirectory, "player_data");
-
-                        if (!playerDataDirectory.exists() && !playerDataDirectory.mkdirs()) {
-                            SkyWarsReloaded.get().getLogger().info("Encountered an error while creating data directory!");
-                        }
-
-                        File playerFile = new File(playerDataDirectory, pData.getId() + ".yml");
-
-                        if (!playerFile.exists() && !playerFile.createNewFile()) {
-                            SkyWarsReloaded.get().getLogger().info("Something strange is happening while saving!");
-                        }
-
-                        copyDefaults(playerFile);
-                        FileConfiguration fc = YamlConfiguration.loadConfiguration(playerFile);
-                        String name = Bukkit.getPlayer(UUID.fromString(pData.getId())).getName();
-                        if (name == null) name = pData.getPlayerName();
-                        if (name == null) name = fc.getString("player_name", "null");
-                        pData.setPlayerName(name);
-                        pData.setWins(fc.getInt("wins", 0));
-                        pData.setLosts(fc.getInt("losses", 0));
-                        pData.setKills(fc.getInt("kills", 0));
-                        pData.setDeaths(fc.getInt("deaths", 0));
-                        pData.setXp(fc.getInt("xp", 0));
-                        pData.setParticleEffect(fc.getString("pareffect", "none"));
-                        pData.setProjectileEffect(fc.getString("proeffect", "none"));
-                        pData.setGlassColor(fc.getString("glasscolor", "none"));
-                        pData.setKillSound(fc.getString("killsound", "none"));
-                        pData.setWinSound(fc.getString("winsound", "none"));
-                        pData.setTaunt(fc.getString("taunt", "none"));
-                    } catch (IOException ioException) {
-                        SkyWarsReloaded.get().getLogger().severe("Failed to load player " + pData.getId() + ": " + ioException.getMessage());
-                    }
+                if (loadStatsNow(pData)) {
+                    postLoadStatsTask.run();
                 }
-                postLoadStatsTask.run();
             }
         }.runTaskAsynchronously(SkyWarsReloaded.get());
+    }
+
+    /**
+     * Load the stats of a player on the current thread. Do not call this from the main thread.
+     *
+     * @return false if the stats could not be loaded because the database is unreachable
+     */
+    public boolean loadStatsNow(final PlayerStat pData) {
+        boolean sqlEnabled = SkyWarsReloaded.get().getConfig().getBoolean("sqldatabase.enabled");
+        if (sqlEnabled) {
+            Database database = SkyWarsReloaded.getDb();
+
+            if (database.checkConnection()) {
+                SkyWarsReloaded.get().getLogger().severe("Failed to connect to the database, player data will not be loaded and will be unable to play!");
+                return false;
+            }
+
+            if (!database.doesPlayerExist(pData.getId())) {
+                database.createNewPlayer(pData.getId(), pData.getPlayerName());
+                pData.setWins(0);
+                pData.setLosts(0);
+                pData.setKills(0);
+                pData.setDeaths(0);
+                pData.setXp(0);
+                pData.setElo(ExtConfig.defaultElo());
+                pData.setRunCount(0);
+                pData.setShowDamage(defaultShowDamage());
+                pData.setParticleEffect("none");
+                pData.setProjectileEffect("none");
+                pData.setGlassColor("none");
+                pData.setKillSound("none");
+                pData.setWinSound("none");
+                pData.setTaunt("none");
+            } else {
+                Connection connection = database.getConnection();
+                PreparedStatement preparedStatement = null;
+                ResultSet resultSet = null;
+
+                try {
+                    String query = "SELECT `player_name`, `wins`, `losses`, `kills`, `deaths`, `xp`, `elo`, `runcount`, `showdamage`, " +
+                            "`pareffect`, `proeffect`, `glasscolor`, `killsound`, `winsound`, `taunt` " +
+                            "FROM `sw_player` WHERE `uuid` = ? LIMIT 1;";
+
+                    preparedStatement = connection.prepareStatement(query);
+                    preparedStatement.setString(1, pData.getId());
+                    resultSet = preparedStatement.executeQuery();
+
+                    if (resultSet != null && resultSet.next()) {
+                        pData.setPlayerName(resolveName(pData, resultSet.getString("player_name")));
+                        pData.setWins(resultSet.getInt("wins"));
+                        pData.setLosts(resultSet.getInt("losses"));
+                        pData.setKills(resultSet.getInt("kills"));
+                        pData.setDeaths(resultSet.getInt("deaths"));
+                        pData.setXp(resultSet.getInt("xp"));
+                        pData.setElo(resultSet.getInt("elo"));
+                        pData.setRunCount(resultSet.getInt("runcount"));
+                        pData.setShowDamage(resultSet.getBoolean("showdamage"));
+                        pData.setParticleEffect(resultSet.getString("pareffect"));
+                        pData.setProjectileEffect(resultSet.getString("proeffect"));
+                        pData.setGlassColor(resultSet.getString("glasscolor"));
+                        pData.setKillSound(resultSet.getString("killsound"));
+                        pData.setWinSound(resultSet.getString("winsound"));
+                        pData.setTaunt(resultSet.getString("taunt"));
+                    }
+
+                } catch (final SQLException sqlException) {
+                    sqlException.printStackTrace();
+
+                } finally {
+                    if (resultSet != null) {
+                        try {
+                            resultSet.close();
+                        } catch (final SQLException ignored) {
+                        }
+                    }
+
+                    if (preparedStatement != null) {
+                        try {
+                            preparedStatement.close();
+                        } catch (final SQLException ignored) {
+                        }
+                    }
+                }
+            }
+        } else {
+            try {
+                File dataDirectory = SkyWarsReloaded.get().getDataFolder();
+                File playerDataDirectory = new File(dataDirectory, "player_data");
+
+                if (!playerDataDirectory.exists() && !playerDataDirectory.mkdirs()) {
+                    SkyWarsReloaded.get().getLogger().info("Encountered an error while creating data directory!");
+                }
+
+                File playerFile = new File(playerDataDirectory, pData.getId() + ".yml");
+
+                if (!playerFile.exists() && !playerFile.createNewFile()) {
+                    SkyWarsReloaded.get().getLogger().info("Something strange is happening while saving!");
+                }
+
+                copyDefaults(playerFile);
+                FileConfiguration fc = YamlConfiguration.loadConfiguration(playerFile);
+                pData.setPlayerName(resolveName(pData, fc.getString("player_name", "null")));
+                pData.setWins(fc.getInt("wins", 0));
+                pData.setLosts(fc.getInt("losses", 0));
+                pData.setKills(fc.getInt("kills", 0));
+                pData.setDeaths(fc.getInt("deaths", 0));
+                pData.setXp(fc.getInt("xp", 0));
+                // "elo", "runcount" and "showDamage" use the same keys as the 4.1.3 fork, so its player files keep their values
+                pData.setElo(fc.getInt("elo", ExtConfig.defaultElo()));
+                pData.setRunCount(fc.getInt("runcount", 0));
+                pData.setShowDamage(fc.getBoolean("showDamage", defaultShowDamage()));
+                pData.setParticleEffect(fc.getString("pareffect", "none"));
+                pData.setProjectileEffect(fc.getString("proeffect", "none"));
+                pData.setGlassColor(fc.getString("glasscolor", "none"));
+                pData.setKillSound(fc.getString("killsound", "none"));
+                pData.setWinSound(fc.getString("winsound", "none"));
+                pData.setTaunt(fc.getString("taunt", "none"));
+            } catch (IOException ioException) {
+                SkyWarsReloaded.get().getLogger().severe("Failed to load player " + pData.getId() + ": " + ioException.getMessage());
+            }
+        }
+        return true;
+    }
+
+    private static String resolveName(PlayerStat pData, String storedName) {
+        Player online = Bukkit.getPlayer(UUID.fromString(pData.getId()));
+        if (online != null) return online.getName();
+        if (pData.getPlayerName() != null) return pData.getPlayerName();
+        return storedName;
+    }
+
+    private static boolean defaultShowDamage() {
+        return ExtConfig.get() == null || ExtConfig.get().getDamageTitleDefault();
     }
 
     private void copyDefaults(File playerFile) {
@@ -308,7 +343,7 @@ public class DataStorage {
                     ResultSet resultSet;
 
                     try {
-                        String query = "SELECT `uuid`, `player_name`, `wins`, `losses`, `kills`, `deaths`, `xp` FROM `sw_player` GROUP BY `uuid` " +
+                        String query = "SELECT `uuid`, `player_name`, `wins`, `losses`, `kills`, `deaths`, `xp`, `elo` FROM `sw_player` GROUP BY `uuid` " +
                                 "ORDER BY `" + type.toString().toLowerCase() + "` DESC LIMIT " + size + ";";
 
                         preparedStatement = connection.prepareStatement(query);
@@ -323,7 +358,8 @@ public class DataStorage {
                             int kills = resultSet.getInt("kills");
                             int deaths = resultSet.getInt( "deaths");
                             int xp = resultSet.getInt("xp");
-                            SkyWarsReloaded.getLB().addLeader(type, uuid, name, wins, losses, kills, deaths, xp);
+                            int elo = resultSet.getInt("elo");
+                            SkyWarsReloaded.getLB().addLeader(type, uuid, name, wins, losses, kills, deaths, xp, elo);
                         }
 
                     } catch (final SQLException sqlException) {
@@ -361,7 +397,8 @@ public class DataStorage {
                         int kills = fc.getInt("kills", 0);
                         int deaths = fc.getInt("deaths", 0);
                         int xp = fc.getInt("xp", 0);
-                        SkyWarsReloaded.getLB().addLeader(type, uuid, name, wins, losses, kills, deaths, xp);
+                        int elo = fc.getInt("elo", ExtConfig.defaultElo());
+                        SkyWarsReloaded.getLB().addLeader(type, uuid, name, wins, losses, kills, deaths, xp, elo);
                     }
                 }
                 SkyWarsReloaded.getLB().finishedLoading(type);

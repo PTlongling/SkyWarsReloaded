@@ -13,6 +13,7 @@ import com.walrusone.skywarsreloaded.game.TeamCard;
 import com.walrusone.skywarsreloaded.game.cages.schematics.SchematicCage;
 import com.walrusone.skywarsreloaded.menus.gameoptions.objects.CoordLoc;
 import com.walrusone.skywarsreloaded.menus.playeroptions.KillSoundOption;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
 import com.walrusone.skywarsreloaded.utilities.Messaging;
 import com.walrusone.skywarsreloaded.utilities.Tagged;
 import com.walrusone.skywarsreloaded.utilities.Util;
@@ -119,6 +120,14 @@ public class PlayerManager {
                     // Should player be teleported to lobby or only restored?
                     playerData.restoreToBeforeGameState(removeReason != PlayerRemoveReason.DEATH, shouldSendToLobby);
                 }
+                // Died without spectating: next game (single server) and the [Play again] [Leave] choice
+                if (removeReason == PlayerRemoveReason.DEATH && mState.equals(MatchState.PLAYING)) {
+                    AutoJoinManager.onReturnedToLobby(playerRemoved);
+                    AutoJoinManager.onEliminatedToLobby(playerRemoved);
+                }
+            } else if (removeReason == PlayerRemoveReason.DEATH) {
+                // Died and now spectates until the game ends
+                AutoJoinManager.onEliminatedSpectating(playerRemoved);
             }
         } else {
             SkyWarsReloaded.get().getLogger().warning("PlayerManager::removePlayer Attempted to remove player but player is not in a game map!");
@@ -318,6 +327,19 @@ public class PlayerManager {
                 gameMap.increaseDisplayedKillsVar(taggerPlayer);
                 Bukkit.getPluginManager().callEvent(new SkyWarsKillEvent(taggerPlayer, playerRemoved, gameMap));
             }
+            // Leaving the game shortly after being hit counts as running away
+            boolean leftGame = removeReason.equals(PlayerRemoveReason.PLAYER_QUIT_GAME) ||
+                    removeReason.equals(PlayerRemoveReason.PLAYER_QUIT_SERVER);
+            if (leftGame && wasKilledByTagger && ExtConfig.get().isCountRunsEnabled()) {
+                PlayerStat runnerData = PlayerStat.getPlayerStats(playerRemoved);
+                if (runnerData != null) {
+                    runnerData.setRunCount(runnerData.getRunCount() + 1);
+                }
+            }
+            // The team's final place is known once it is eliminated
+            if (teamCard.isEliminated()) {
+                gameMap.getEloTracker().teamPlaced(teamCard);
+            }
         }
         Bukkit.getPluginManager().callEvent(new SkyWarsLeaveEvent(playerRemoved, gameMap));
 
@@ -341,12 +363,16 @@ public class PlayerManager {
                     message = Util.get().getDeathMessage(deathCause, true, playerRemoved, taggerPlayer);
                 }
                 this.matchManager.message(gameMap, message, null);
+                if (wasKilledByTagger) {
+                    this.sendKillFeedback(gameMap, playerRemoved, taggerPlayer, tagger.isProjectile());
+                }
                 // Tell the player they lost the game
                 new BukkitRunnable() {
                     public void run() {
                         if (playerRemoved.isOnline()) {
                             playerRemoved.sendMessage(new Messaging.MessageFormatter()
                                     .setVariable("arena", gameMap.getDisplayName())
+                                    .setVariable("score", gameMap.getEloTracker().formatChange(playerRemoved.getUniqueId()))
                                     .setVariable("map", gameMap.getName()).format("game.lost"));
                         }
                     }
@@ -467,6 +493,26 @@ public class PlayerManager {
                 // Next slot
                 slot++;
             }
+        }
+    }
+
+    /**
+     * Bow kills are announced to the whole match with the shooting distance, other kills show a title to the killer.
+     */
+    private void sendKillFeedback(GameMap gameMap, Player victim, Player killer, boolean projectileKill) {
+        ExtConfig ext = ExtConfig.get();
+        if (!killer.isOnline()) return;
+        if (projectileKill) {
+            if (!ext.isBowKillBroadcastEnabled()) return;
+            double distance = killer.getWorld().equals(victim.getWorld()) ? killer.getLocation().distance(victim.getLocation()) : 0;
+            String message = ExtConfig.color(ext.getBowKill()
+                    .replace("{target}", victim.getName())
+                    .replace("{player}", killer.getName())
+                    .replace("{distance}", String.format("%.2f", distance)));
+            this.matchManager.message(gameMap, message, null);
+        } else if (ext.isKillTitleEnabled()) {
+            Util.get().sendTitle(killer, ext.getFadein(), ext.getStay(), ext.getFadeout(), "",
+                    ExtConfig.color(ext.getKillSubtitle()));
         }
     }
 

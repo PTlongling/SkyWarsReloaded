@@ -143,6 +143,7 @@ public class Config {
     private boolean killsEnabled;
     private boolean deathsEnabled;
     private boolean xpEnabled;
+    private boolean eloEnabled;
     private boolean lobbyBoardEnabled;
     private boolean protectlobby;
     private boolean displayPlayerExeperience;
@@ -309,6 +310,7 @@ public class Config {
             killsEnabled = SkyWarsReloaded.get().getConfig().getBoolean("leaderboards.killsLeaderboardEnabled");
             deathsEnabled = SkyWarsReloaded.get().getConfig().getBoolean("leaderboards.deathsLeaderboardEnabled");
             xpEnabled = SkyWarsReloaded.get().getConfig().getBoolean("leaderboards.xpLeaderboardEnabled");
+            eloEnabled = SkyWarsReloaded.get().getConfig().getBoolean("leaderboards.eloLeaderboardEnabled");
             leaderboardUpdateInterval = SkyWarsReloaded.get().getConfig().getInt("leaderboards.leaderboardUpdateInterval");
 
             displayTimerOnLevelbar = SkyWarsReloaded.get().getConfig().getBoolean("game.displayTimerOnLevelbar");
@@ -591,6 +593,7 @@ public class Config {
         SkyWarsReloaded.get().getConfig().set("leaderboards.killsLeaderboardEnabled", killsEnabled);
         SkyWarsReloaded.get().getConfig().set("leaderboards.deathsLeaderboardEnabled", deathsEnabled);
         SkyWarsReloaded.get().getConfig().set("leaderboards.xpLeaderboardEnabled", xpEnabled);
+        SkyWarsReloaded.get().getConfig().set("leaderboards.eloLeaderboardEnabled", eloEnabled);
         SkyWarsReloaded.get().getConfig().set("leaderboards.leaderboardUpdateInterval", leaderboardUpdateInterval);
 
         SkyWarsReloaded.get().getConfig().set("game.displayTimerOnLevelbar", displayTimerOnLevelbar);
@@ -1191,6 +1194,8 @@ public class Config {
                 return deathsEnabled;
             case XP:
                 return xpEnabled;
+            case ELO:
+                return eloEnabled;
             default:
                 return false;
         }

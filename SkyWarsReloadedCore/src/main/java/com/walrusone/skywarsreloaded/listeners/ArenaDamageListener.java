@@ -4,10 +4,13 @@ import com.walrusone.skywarsreloaded.SkyWarsReloaded;
 import com.walrusone.skywarsreloaded.enums.MatchState;
 import com.walrusone.skywarsreloaded.game.GameMap;
 import com.walrusone.skywarsreloaded.game.PlayerData;
+import com.walrusone.skywarsreloaded.managers.PlayerStat;
 import com.walrusone.skywarsreloaded.managers.GameMapManager;
 import com.walrusone.skywarsreloaded.managers.MatchManager;
 import com.walrusone.skywarsreloaded.matchevents.EnderDragonEvent;
 import com.walrusone.skywarsreloaded.matchevents.MatchEvent;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
+import com.walrusone.skywarsreloaded.utilities.Util;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -90,10 +93,37 @@ public class ArenaDamageListener implements org.bukkit.event.Listener {
             if ((attacker != null) && (attacker != victim)) {
                 PlayerData pd = PlayerData.getPlayerData(victim.getUniqueId());
                 if (pd != null) {
-                    pd.setTaggedBy(attacker);
+                    pd.setTaggedBy(attacker, true);
+                    sendProjectileHitFeedback(damager, event, attacker, victim);
                 }
             }
         }
+    }
+
+    /**
+     * Arrow hit: tell the shooter the damage, distance and remaining health of the victim.
+     * Fishing rod hit: tell the user the remaining health of the victim.
+     */
+    private void sendProjectileHitFeedback(Entity damager, EntityDamageByEntityEvent event, Player attacker, Player victim) {
+        ExtConfig ext = ExtConfig.get();
+        boolean arrow = damager instanceof Arrow;
+        boolean rod = damager instanceof FishHook;
+        if (!(arrow && ext.isBowHitMessageEnabled()) && !(rod && ext.isRodHitMessageEnabled())) return;
+
+        double damage = event.getFinalDamage();
+        double remainingHealth = Math.max(0.0, victim.getHealth() - damage);
+        if (arrow) {
+            double distance = attacker.getWorld().equals(victim.getWorld()) ? attacker.getLocation().distance(victim.getLocation()) : 0;
+            attacker.sendMessage(ExtConfig.color(ext.getBowHit()
+                    .replace("{target}", victim.getName())
+                    .replace("{hurt_two}", String.format("%.2f", damage))
+                    .replace("{hurt_one}", String.format("%.1f", damage))
+                    .replace("{distance}", String.format("%.2f", distance))));
+        }
+        attacker.sendMessage(ExtConfig.color(ext.getHealths()
+                .replace("{player}", victim.getName())
+                .replace("{hurt_two}", String.format("%.2f", remainingHealth))
+                .replace("{hurt_one}", String.format("%.1f", remainingHealth))));
     }
 
     private void doPVP(Entity damager, Player victim, EntityDamageByEntityEvent event, GameMap gMap) {
@@ -104,7 +134,21 @@ public class ArenaDamageListener implements org.bukkit.event.Listener {
         }
         if (playerData != null && victim != damager) {
             playerData.setTaggedBy(attacker);
+            sendDamageTitle(event, attacker);
         }
+    }
+
+    /**
+     * Show the dealt damage as a subtitle to the attacker, unless they turned it off with /shoff.
+     */
+    private void sendDamageTitle(EntityDamageByEntityEvent event, Player attacker) {
+        ExtConfig ext = ExtConfig.get();
+        if (!ext.isDamageTitleEnabled()) return;
+        PlayerStat stats = PlayerStat.getPlayerStats(attacker);
+        if (stats == null || !stats.isShowDamage()) return;
+
+        String subtitle = ext.getHitSubtitle().replace("{hurt_one}", String.format("%.1f", event.getFinalDamage()));
+        Util.get().sendTitle(attacker, ext.getFadein(), ext.getStay(), ext.getFadeout(), "", ExtConfig.color(subtitle));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

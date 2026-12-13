@@ -1,5 +1,6 @@
 package com.walrusone.skywarsreloaded.commands.player;
 
+import com.walrusone.skywarsreloaded.managers.AutoJoinManager;
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
 import com.walrusone.skywarsreloaded.commands.BaseCmd;
 import com.walrusone.skywarsreloaded.enums.PlayerRemoveReason;
@@ -18,18 +19,8 @@ public class SWQuitCmd extends BaseCmd {
     }
 
     public boolean run(CommandSender sender, Player player, String[] args) {
-        GameMap map = MatchManager.get().getPlayerMap(player);
-        if (map == null) {
-            return true;
-        }
-        if (map.getTeamCard(player) == null && map.getSpectators().contains(player.getUniqueId())) {
-            SkyWarsReloaded.get().getPlayerManager().removePlayer(
-                    player, PlayerRemoveReason.PLAYER_QUIT_GAME, null, false);
-        }
-        else {
-            SkyWarsReloaded.get().getPlayerManager().removePlayer(
-                    player, PlayerRemoveReason.PLAYER_QUIT_GAME, null, true);
-        }
+        // Leaves the game; single-server mode then kicks from the server, bungee mode goes to the lobby server
+        AutoJoinManager.leave(player);
         return true;
     }
 }

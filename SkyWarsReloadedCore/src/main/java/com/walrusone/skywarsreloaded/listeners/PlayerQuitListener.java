@@ -3,6 +3,7 @@ package com.walrusone.skywarsreloaded.listeners;
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
 import com.walrusone.skywarsreloaded.enums.PlayerRemoveReason;
 import com.walrusone.skywarsreloaded.game.GameMap;
+import com.walrusone.skywarsreloaded.managers.AutoJoinManager;
 import com.walrusone.skywarsreloaded.managers.PlayerStat;
 import com.walrusone.skywarsreloaded.utilities.Party;
 import org.bukkit.entity.Player;
@@ -19,6 +20,7 @@ public class PlayerQuitListener implements org.bukkit.event.Listener {
     public void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
         final UUID uuid = player.getUniqueId();
+        AutoJoinManager.onQuit(uuid);
         Party party = Party.getParty(player);
         if (party != null) {
             party.removeMember(player);
@@ -31,8 +33,10 @@ public class PlayerQuitListener implements org.bukkit.event.Listener {
         }
 
         PlayerStat pStats = PlayerStat.getPlayerStats(uuid);
-        // Don't remove the player stats if the game they were in isn't done yet.
-        if (pStats != null && playerMap == null) {
+        // Save right away, also when leaving a running game: the removal above may have changed the
+        // stats (death, kill credit, run count, ELO) and the player is no longer part of the match
+        // when it ends. Changes made after this (e.g. a loss for their team) go through OfflineStatUpdater.
+        if (pStats != null) {
             pStats.saveStats(() -> PlayerStat.removePlayer(uuid.toString()));
         }
         PlayerStat.resetScoreboard(player);

@@ -38,6 +38,8 @@ public class MainCmdManager implements CommandExecutor, SWRCmdManagerAPI {
         pcmds.add(new SWOptionsCmd("sw"));
         pcmds.add(new SWSpectateCmd("sw"));
         pcmds.add(new SWLobbyTeleportCmd("sw"));
+        pcmds.add(new SWInfoCmd("sw"));
+        pcmds.add(new SWAgainCmd("sw"));
 
         if (SkyWarsReloaded.getCfg().winsoundMenuEnabled()) {
             pcmds.add(new SWWinsoundCmd("sw"));

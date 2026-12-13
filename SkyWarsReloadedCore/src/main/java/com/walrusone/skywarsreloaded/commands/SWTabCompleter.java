@@ -100,7 +100,7 @@ public class SWTabCompleter implements TabCompleter {
                 if (args[0].equalsIgnoreCase("chestadd") && Util.get().hasPerm("sw", commandSender, "chestadd")) {
                     possibilities = Lists.newArrayList("hand", "inv");
                 } else if (args[0].equalsIgnoreCase("stat") && Util.get().hasPerm("sw", commandSender, "stat")) {
-                    possibilities = Lists.newArrayList("wins", "losses", "kills", "deaths", "xp", "pareffect", "proeffect", "glasscolor", "killsound", "winsound");
+                    possibilities = Lists.newArrayList("wins", "losses", "kills", "deaths", "xp", "elo", "runcount", "pareffect", "proeffect", "glasscolor", "killsound", "winsound");
                 } else if (args[0].equalsIgnoreCase("hologram") && Util.get().hasPerm("sw", commandSender, "hologram")) {
                     LeaderType lt = LeaderType.matchType(args[1].toUpperCase());
                     if (lt != null) {

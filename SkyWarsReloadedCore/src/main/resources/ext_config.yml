@@ -1,0 +1,98 @@
+# ------------------------------------------------------------------
+#  扩展功能配置（移植自 4.1.3 改版）
+#  伤害显示 / 弓箭命中提示 / 击杀提示 / ELO 积分
+#  修改后使用 /sw reload 重新加载
+# ------------------------------------------------------------------
+
+# 标题（伤害副标题、击杀副标题）的淡入 / 停留 / 淡出时间，单位 tick
+fadein: 20
+stay: 40
+fadeout: 20
+
+# 命中后告诉攻击者对方剩余血量
+# 可用变量: {player} 被命中的玩家, {hurt_two} 剩余血量(两位小数), {hurt_one} 剩余血量(一位小数)
+healths: '&7{player} &e剩余血量 &a{hurt_two} &eHP!'
+# 击杀后给击杀者显示的副标题（近战击杀）
+kill_subtitle: '&e击杀 &f+1'
+# 近战命中后给攻击者显示的副标题，{hurt_one} 为本次伤害
+hit_subtitle: '&f伤害 - &3{hurt_one}'
+# 弓箭命中后发给射手的消息
+# 可用变量: {target} {hurt_two} {hurt_one} {distance}
+bow_hit: '&b集中&c{target}&b造成&a{hurt_two}&b点伤害 (距离:{distance}米)'
+# 弓箭击杀后向本局全体广播的消息
+# 可用变量: {target} 死者, {player} 射手, {distance}
+bow_kill: '&c{target} 被 {player} 射死了 ({distance}米远)'
+
+# /shon /shoff 提示
+shon: '&a伤害显示开启!'
+shon_e: '&c你已经开启了伤害显示,请勿重复开启!'
+shon_notif: '&a已为你自动开启 &c伤害显示 &a，输入 &c/shoff &a关闭'
+shoff: '&c伤害显示关闭!'
+shoff_e: '&c你已经关闭了伤害显示,请勿重复关闭!'
+shoff_notif: '&a已为你自动关闭 &c伤害显示 &a，输入 &c/shon &a开启'
+
+# 各功能开关
+features:
+  # 近战命中时给攻击者显示伤害副标题（玩家可用 /shon /shoff 单独开关）
+  damage-title: true
+  # 新玩家默认是否开启伤害显示
+  damage-title-default: true
+  # 进服时提示当前伤害显示状态
+  join-notify: true
+  # 弓箭命中时给射手发送伤害与距离
+  bow-hit-message: true
+  # 鱼竿命中时给使用者发送对方剩余血量
+  rod-hit-message: true
+  # 弓箭击杀时向本局广播
+  bow-kill-broadcast: true
+  # 近战击杀时给击杀者显示副标题
+  kill-title: true
+  # 被攻击后 10 秒内退出游戏时记一次逃跑 (runcount)
+  count-runs: true
+
+# ELO 积分
+elo:
+  enabled: true
+  # 新玩家初始积分
+  default: 1500
+  # K 值，按对手人数平均分配：每名对手的 K = k-factor / (对手数)
+  k-factor: 32
+  # 组队模式是否也计算 ELO（旧改版只在单人模式计算）
+  team-games: false
+  # 积分变化提示，{change} 为变化值(带颜色和正负号)，{elo} 为变化后的积分
+  change-message: '&7本局积分变化: {change} &7(当前 &e{elo}&7)'
+
+# 单服多图：进服后自动加入房间、不操作时自动进入下一局（只在 config.yml 的 bungeeMode: false 时生效）
+auto-join:
+  enabled: true
+  # 进服后多少 tick 加入（20 tick = 1 秒）
+  delay: 20
+  # 一局结束、或死亡出局（未开启观战时）回到大厅后，自动加入下一局
+  requeue: true
+  requeue-delay: 100
+  # 没有可加入的房间时，多久重试一次
+  retry-delay: 100
+  # 加入哪类房间：ALL（全部）/ SINGLE（单人）/ TEAM（组队）
+  game-type: ALL
+  # 没有可加入的房间时的提示（只提示一次，留空则不提示）
+  waiting-message: '&e暂时没有空闲的房间，正在为你等待下一局...'
+
+# 出局 / 本局结束后的选择：聊天栏发送可点击的 [再来一局] [退出]
+#   BungeeCord 模式（bungeeMode: true）：不操作 -> 返回 bungeeLobby 大厅服；[再来一局] -> 留在本服进入下一局；[退出] -> 立即返回大厅服
+#   单服模式（bungeeMode: false）：不操作 -> 自动进入下一局；[再来一局] -> 立即进入下一局；[退出] -> 踢出服务器
+#   单服模式下 /sw quit 和退出物品同样视为 [退出]
+after-game:
+  choice-buttons: true
+  prompt-single: '&e本局已结束，不操作将自动进入下一局 '
+  prompt-bungee: '&e本局已结束，不操作将返回大厅 '
+  prompt-dead-single: '&7你已出局，不操作将在本局结束后自动进入下一局 '
+  prompt-dead-bungee: '&7你已出局，不操作将在本局结束后返回大厅 '
+  again-button: '&a&l[再来一局]'
+  again-hover: '&7立即进入下一局'
+  leave-button: '&c&l[退出]'
+  leave-hover-single: '&7离开服务器'
+  leave-hover-bungee: '&7返回大厅'
+  # 单服模式下退出时的踢出提示
+  kick-message: '&a感谢游玩，欢迎下次再来！'
+  again-in-game: '&c你还在对局中，打完这一局再来吧！'
+  again-failed-bungee: '&c暂时没有可加入的房间，正在返回大厅...'

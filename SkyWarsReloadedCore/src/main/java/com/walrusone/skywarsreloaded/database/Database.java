@@ -3,6 +3,7 @@ package com.walrusone.skywarsreloaded.database;
 import com.google.common.base.Charsets;
 import com.google.common.io.Resources;
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.io.IOException;
@@ -26,7 +27,8 @@ public class Database {
         final boolean pubKeyRetrieval = config.getBoolean("sqldatabase.publicKeyRetrieval", false);
 
         connectionUri = String.format(
-                "jdbc:mysql://%s:%d/%s?useSSL=%s&verifyServerCertificate=%s&allowPublicKeyRetrieval=%s",
+                "jdbc:mysql://%s:%d/%s?useSSL=%s&verifyServerCertificate=%s&allowPublicKeyRetrieval=%s"
+                        + "&characterEncoding=UTF-8&useUnicode=true&connectionCollation=utf8_general_ci&createDatabaseIfNotExist=true&serverTimezone=Asia/Shanghai",
                 hostname, port, database, ssl, verifyCert, pubKeyRetrieval);
         username = config.getString("sqldatabase.username");
         password = config.getString("sqldatabase.password");
@@ -124,6 +126,31 @@ public class Database {
                 statement.close();
             }
         }
+
+        addMissingPlayerColumns();
+    }
+
+    /**
+     * Tables created by an older version lack the columns added later (CREATE TABLE IF NOT EXISTS does not
+     * change an existing table), so add them here. A table from the 4.1.3 fork already has elo and runcount.
+     */
+    private void addMissingPlayerColumns() throws SQLException {
+        addColumnIfMissing("elo", "INT(6) NOT NULL DEFAULT " + ExtConfig.defaultElo());
+        addColumnIfMissing("runcount", "INT(6) NOT NULL DEFAULT 0");
+        addColumnIfMissing("showdamage", "TINYINT(1) NOT NULL DEFAULT 1");
+    }
+
+    private void addColumnIfMissing(String column, String definition) throws SQLException {
+        boolean exists;
+        try (ResultSet columns = connection.getMetaData().getColumns(connection.getCatalog(), null, "sw_player", column)) {
+            exists = columns.next();
+        }
+        if (!exists) {
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("ALTER TABLE `sw_player` ADD COLUMN `" + column + "` " + definition + ";");
+            }
+            SkyWarsReloaded.get().getLogger().info("Added column '" + column + "' to the sw_player table");
+        }
     }
 
     boolean doesPlayerExist(String fId) {
@@ -175,8 +202,10 @@ public class Database {
         PreparedStatement preparedStatement = null;
 
         try {
-            String query = "INSERT INTO `sw_player` (`player_id`, `uuid`, `player_name`, `wins`, `losses`, `kills`, `deaths`, `xp`, " +
-                    "`pareffect`, `proeffect`, `glasscolor`, `killsound`, `winsound`, `taunt`) VALUES (NULL, ?, ?, 0, 0, 0, 0, 0, ?, ?, ?, ?, ?, ?);";
+            String query = "INSERT INTO `sw_player` (`player_id`, `uuid`, `player_name`, `wins`, `losses`, `kills`, `deaths`, `xp`, `elo`, `runcount`, `showdamage`, " +
+                    "`pareffect`, `proeffect`, `glasscolor`, `killsound`, `winsound`, `taunt`) VALUES (NULL, ?, ?, 0, 0, 0, 0, 0, "
+                    + ExtConfig.defaultElo() + ", 0, " + (ExtConfig.get() == null || ExtConfig.get().getDamageTitleDefault() ? 1 : 0)
+                    + ", ?, ?, ?, ?, ?, ?);";
             preparedStatement = connection.prepareStatement(query);
             preparedStatement.setString(1, fId);
             preparedStatement.setString(2, name);

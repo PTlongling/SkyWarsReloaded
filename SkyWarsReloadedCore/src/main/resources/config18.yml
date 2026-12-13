@@ -246,6 +246,7 @@ leaderboards:
   killsLeaderboardEnabled: false
   deathsLeaderboardEnabled: false
   xpLeaderboardEnabled: false
+  eloLeaderboardEnabled: false
 disable-commands:
   exceptions:
   - msg

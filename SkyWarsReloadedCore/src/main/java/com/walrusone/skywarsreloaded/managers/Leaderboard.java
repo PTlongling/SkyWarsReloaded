@@ -25,11 +25,9 @@ public class Leaderboard {
     private static HashMap<LeaderType, HashMap<Integer, ArrayList<Location>>> signs = new HashMap<>();
 
     public Leaderboard() {
-        loaded.put(LeaderType.DEATHS, false);
-        loaded.put(LeaderType.WINS, false);
-        loaded.put(LeaderType.KILLS, false);
-        loaded.put(LeaderType.LOSSES, false);
-        loaded.put(LeaderType.XP, false);
+        for (LeaderType type : LeaderType.values()) {
+            loaded.put(type, false);
+        }
 
         for (LeaderType type : LeaderType.values()) {
             if (SkyWarsReloaded.getCfg().isTypeEnabled(type)) {
@@ -50,8 +48,8 @@ public class Leaderboard {
         }, 0, SkyWarsReloaded.getCfg().getUpdateTime() * 20);
     }
 
-    public void addLeader(LeaderType type, String uuid, String name, int wins, int loses, int kills, int deaths, int xp) {
-        leaders.get(type).add(new LeaderData(uuid, name, wins, loses, kills, deaths, xp));
+    public void addLeader(LeaderType type, String uuid, String name, int wins, int loses, int kills, int deaths, int xp, int elo) {
+        leaders.get(type).add(new LeaderData(uuid, name, wins, loses, kills, deaths, xp, elo));
     }
 
     public void resetLeader(LeaderType type) {
@@ -187,6 +185,7 @@ public class Leaderboard {
                                         .setVariable("kills", "" + top.get(pos - 1).getKills())
                                         .setVariable("wins", "" + top.get(pos - 1).getWins())
                                         .setVariable("xp", "" + top.get(pos - 1).getXp())
+                                        .setVariable("elo", "" + top.get(pos - 1).getElo())
                                         .setVariable("deaths", "" + top.get(pos - 1).getDeaths())
                                         .setVariable("losses", "" + top.get(pos - 1).getLoses())
                                         .setVariable("position", "" + pos)
@@ -252,6 +251,8 @@ public class Leaderboard {
                 return f2.getLoses() - f1.getLoses();
             } else if (type.equals(LeaderType.WINS)) {
                 return f2.getWins() - f1.getWins();
+            } else if (type.equals(LeaderType.ELO)) {
+                return f2.getElo() - f1.getElo();
             } else  {
                 return f2.getXp() - f1.getXp();
             }
@@ -266,8 +267,9 @@ public class Leaderboard {
         private int kills;
         private int deaths;
         private int xp;
+        private int elo;
 
-        LeaderData(String uuid, String name, int wins, int loses, int kills, int deaths, int xp) {
+        LeaderData(String uuid, String name, int wins, int loses, int kills, int deaths, int xp, int elo) {
             this.uuid = uuid;
             this.name = name;
             this.wins = wins;
@@ -275,6 +277,11 @@ public class Leaderboard {
             this.kills = kills;
             this.deaths = deaths;
             this.xp = xp;
+            this.elo = elo;
+        }
+
+        public int getElo() {
+            return elo;
         }
 
         public String getName() {

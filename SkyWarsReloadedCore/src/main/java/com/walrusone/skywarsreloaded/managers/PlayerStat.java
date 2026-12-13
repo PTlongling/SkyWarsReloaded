@@ -5,6 +5,7 @@ import com.walrusone.skywarsreloaded.database.DataStorage;
 import com.walrusone.skywarsreloaded.enums.MatchState;
 import com.walrusone.skywarsreloaded.game.GameMap;
 import com.walrusone.skywarsreloaded.matchevents.MatchEvent;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
 import com.walrusone.skywarsreloaded.utilities.Util;
 import com.walrusone.skywarsreloaded.utilities.VaultUtils;
 import org.bukkit.Bukkit;
@@ -38,6 +39,9 @@ public class PlayerStat {
     private int kills =0 ;
     private int deaths =0 ;
     private int xp =0 ;
+    private int elo = ExtConfig.defaultElo();
+    private int runcount = 0;
+    private boolean showDamage = ExtConfig.get() == null || ExtConfig.get().getDamageTitleDefault();
     private String particleEffect = "none";
     private String projectileEffect = "none";
     private String glassColor = "none";
@@ -224,6 +228,8 @@ public class PlayerStat {
                         .replace("{kills}", Integer.toString(ps.getKills()))
                         .replace("{deaths}", Integer.toString(ps.getDeaths()))
                         .replace("{xp}", Integer.toString(ps.getXp()))
+                        .replace("{elo}", Integer.toString(ps.getElo()))
+                        .replace("{runcount}", Integer.toString(ps.getRunCount()))
                         .replace("{killdeath}", killdeath)
                         .replace("{winloss}", winloss)
                         .replace("{balance}", "" + getBalance(player))
@@ -250,6 +256,7 @@ public class PlayerStat {
                         .replace("{nextevent_name}", eventName)
                         .replace("{kills}", gMap.getPlayerKills(player) + "")
                         .replace("{mapname}", gMap.getDisplayName())
+                        .replace("{elo}", Integer.toString(ps.getElo()))
                         .replace("{time}", "" + Util.get().getFormattedTime(gMap.getTimer()))
                         .replace("{aliveplayers}", "" + gMap.getAlivePlayers().size())
                         .replace("{players}", "" + currentPlayers)
@@ -407,6 +414,32 @@ public class PlayerStat {
         this.wins = 0;
         this.kills = 0;
         this.deaths = 0;
+        this.elo = ExtConfig.defaultElo();
+        this.runcount = 0;
+    }
+
+    public int getElo() {
+        return this.elo;
+    }
+
+    public void setElo(int elo) {
+        this.elo = elo;
+    }
+
+    public int getRunCount() {
+        return this.runcount;
+    }
+
+    public void setRunCount(int runCount) {
+        this.runcount = runCount;
+    }
+
+    public boolean isShowDamage() {
+        return this.showDamage;
+    }
+
+    public void setShowDamage(boolean showDamage) {
+        this.showDamage = showDamage;
     }
 
     public String getParticleEffect() {

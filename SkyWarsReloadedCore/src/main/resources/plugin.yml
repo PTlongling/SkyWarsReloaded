@@ -3,7 +3,8 @@ main: com.walrusone.skywarsreloaded.SkyWarsReloaded
 version: ${revision}
 api-version: 1.13
 website: https://gcnt.net/
-author: GaagjesCraft Network Team (GCNT)
+description: SkyWarsReloaded, secondary development by Skyearth1 (damage display, hit/kill messages, run count, ELO).
+authors: [Walrusone, GaagjesCraft Network Team (GCNT), Skyearth1]
 softdepend:
   - Vault
   - PlaceholderAPI
@@ -33,6 +34,12 @@ commands:
     description: This is the main party command.
     aliases: [swm]
     usage: /<command> [args]. Get this error? Then check your console as there was an error somewhere. Please report it here https://gcnt.net/discord !
+  shon:
+    description: Show the damage you deal as a subtitle.
+    usage: /<command>
+  shoff:
+    description: Stop showing the damage you deal as a subtitle.
+    usage: /<command>
 permissions:
   sw.*:
     description: Gives access to all sw commands
@@ -113,6 +120,8 @@ permissions:
       sw.stats: true
       sw.top: true
       sw.quit: true
+      sw.info: true
+      sw.again: true
   sw.join:
     description: Allows a player to use sw join command.
     default: true
@@ -124,6 +133,12 @@ permissions:
     default: true
   sw.top:
     description: Allows a player to view the leaderboard.
+    default: true
+  sw.info:
+    description: Allows a player to view the plugin and author information.
+    default: true
+  sw.again:
+    description: Allows a player to join the next game right away (Play again button).
     default: true
   sw.quit:
     description: Allows a player to use sw quit command.

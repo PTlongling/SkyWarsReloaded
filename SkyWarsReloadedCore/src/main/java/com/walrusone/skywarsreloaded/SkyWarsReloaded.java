@@ -22,6 +22,7 @@ import com.walrusone.skywarsreloaded.managers.worlds.*;
 import com.walrusone.skywarsreloaded.menus.*;
 import com.walrusone.skywarsreloaded.menus.gameoptions.objects.GameKit;
 import com.walrusone.skywarsreloaded.nms.NMS;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
 import com.walrusone.skywarsreloaded.utilities.Messaging;
 import com.walrusone.skywarsreloaded.nms.NMSUtils;
 import com.walrusone.skywarsreloaded.utilities.SWRServer;
@@ -77,6 +78,7 @@ public class SkyWarsReloaded extends JavaPlugin implements PluginMessageListener
     private PlayerOptionsManager pom;
 
     private Config config;
+    private ExtConfig extConfig;
 
     private HologramsUtil hu;
     private boolean loaded;
@@ -89,6 +91,18 @@ public class SkyWarsReloaded extends JavaPlugin implements PluginMessageListener
 
     public static SkyWarsReloaded get() {
         return instance;
+    }
+
+    /**
+     * Plugin and author information, shown by /sw info and in the console on startup.
+     */
+    public static java.util.List<String> getAuthorInfo() {
+        String version = instance == null ? "" : instance.getDescription().getVersion();
+        java.util.List<String> lines = new ArrayList<>();
+        lines.add("§3§lSkyWarsReloaded §r§7v" + version);
+        lines.add("§7原作者: §eWalrusone §8| §7维护: §eGaagjesCraft Network Team (GCNT)");
+        lines.add("§7由 §b§lSkyearth1 §r§7二次开发");
+        return lines;
     }
 
     public static SkywarsReloadedAPI getAPI() {
@@ -366,6 +380,10 @@ public class SkyWarsReloaded extends JavaPlugin implements PluginMessageListener
 
         }
         checkUpdates();
+        // Credits
+        for (String line : getAuthorInfo()) {
+            getLogger().info(org.bukkit.ChatColor.stripColor(line));
+        }
         // TODO: SWR API - Not finished
         swrAPI = new SkywarsReloadedImpl();
     }
@@ -486,6 +504,9 @@ public class SkyWarsReloaded extends JavaPlugin implements PluginMessageListener
         messaging = new Messaging(this);
         reloadConfig();
         config.load();
+        // Extension features (damage display, hit/kill messages, ELO), reloaded by /sw reload
+        if (extConfig == null) extConfig = new ExtConfig();
+        else extConfig.load();
         cm = new ChestManager();
         im = new ItemsManager();
         pom = new PlayerOptionsManager();
@@ -557,6 +578,9 @@ public class SkyWarsReloaded extends JavaPlugin implements PluginMessageListener
         mapCmdManager = new MapCmdManager();
         getCommand("swmap").setExecutor(mapCmdManager);
         getCommand("swmap").setTabCompleter(swTabCompleter);
+
+        getCommand("shon").setExecutor(new ShowDamageCmd(true));
+        getCommand("shoff").setExecutor(new ShowDamageCmd(false));
 
         if (config.partyEnabled()) {
             partyCmdManager = new PartyCmdManager();

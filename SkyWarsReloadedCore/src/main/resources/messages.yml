@@ -42,7 +42,7 @@ command:
   invalid-sound: '&cThat is not a valid sound!'
   chestadd: '&aAdded the item(s) in your {method} to {type} chests at {percent} percent!'
   stat-types: '&cThe stat could either be "wins", "losses", "kills", "deaths",
-    "xp", "pareffect", "proeffect", "glasscolor", "killsound", or "winsound"'
+    "xp", "elo", "runcount", "pareffect", "proeffect", "glasscolor", "killsound", or "winsound"'
   hologram-removed: '&cThe nearest hologram has been removed!'
   hologram-created: '&aYou successfully created a &b%type% %format% &ahologram!'
 kit:
@@ -383,6 +383,8 @@ stats:
   win-loss: '&9>> &cWins/Losses: &6{wins}/{losses}'
   kill-death: '&9>> &cKill/Death: &6{kills}/{deaths}'
   xp: '&9>> &cXP: &6{xp}'
+  elo: '&9>> &cELO: &6{elo}'
+  runcount: '&9>> &cRuns: &6{runcount}'
   not-ready: '&cStill fetching player data...'
 scoreboards:
   waitboard:
@@ -484,6 +486,11 @@ leaderboard:
       line2: '&b{position}'
       line3: '&a{name}'
       line4: '{deaths}'
+    elo:
+      line1: '&lSkyWars ELO'
+      line2: '&b{position}'
+      line3: '&a{name}'
+      line4: '{elo}'
 helpList:
   header: '&7-------------------[&aSkyWars&7]-------------------'
   footer: '&7-----------------------------------------------------'
@@ -517,6 +524,8 @@ helpList:
       at your eye location'
     holoremove: '&a/sw holoremove &e- &2Removes the closest hologram leaderboard'
     lobby: '&a/sw lobby &e- &2Teleport to Skywars lobby'
+    info: '&a/sw info &e- &2Shows plugin and author information'
+    again: '&a/sw again &e- &2Join the next game right away'
   swmap:
     header1: '&7-----------------[&aMap Commands&7]-----------------'
     create: '&a/swmap create &e[mapname] &e- &2Creates a map named &e[mapname]'

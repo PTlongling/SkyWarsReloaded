@@ -42,7 +42,8 @@ public class FileWorldManager implements WorldManager {
         world.setKeepSpawnInMemory(false);
         world.setTicksPerAnimalSpawns(1);
         world.setTicksPerMonsterSpawns(1);
-        world.setAutoSave(!readOnly);
+        // Always keep autosave on (also for read-only game copies), as in the patched 5.6.33-1.21.11 build
+        world.setAutoSave(true);
 
         SkyWarsReloaded.getNMS().setGameRule(world, "doMobSpawning", "false");
         SkyWarsReloaded.getNMS().setGameRule(world, "mobGriefing", "true");

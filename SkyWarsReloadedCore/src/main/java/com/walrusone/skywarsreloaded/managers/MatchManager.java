@@ -16,6 +16,7 @@ import com.walrusone.skywarsreloaded.menus.playeroptions.ParticleEffectOption;
 import com.walrusone.skywarsreloaded.menus.playeroptions.WinSoundOption;
 import com.walrusone.skywarsreloaded.menus.playeroptions.objects.ParticleEffect;
 import com.walrusone.skywarsreloaded.utilities.Messaging;
+import com.walrusone.skywarsreloaded.utilities.OfflineStatUpdater;
 import com.walrusone.skywarsreloaded.utilities.Party;
 import com.walrusone.skywarsreloaded.utilities.Util;
 import com.walrusone.skywarsreloaded.utilities.VaultUtils;
@@ -499,6 +500,8 @@ public class MatchManager {
                         new Messaging.MessageFormatter().setVariable("map", gameMap.getDisplayName()).format("titles.start-subtitle"));
             }
         }
+        // Remember who is playing and their rating, used to calculate ELO when teams get placed
+        gameMap.getEloTracker().start();
         if (gameMap.getMatchState() != MatchState.ENDING) {
             this.matchCountdown(gameMap);
         }
@@ -633,6 +636,7 @@ public class MatchManager {
 
             // Make sure winners are placed #1
             winners.setPlace(1);
+            gameMap.getEloTracker().teamPlaced(winners);
 
             // Losers
             for (TeamCard teamCard : gameMap.getTeamCards()) {
@@ -643,26 +647,11 @@ public class MatchManager {
                         // Skip invalid player cards
                         if (pLoserUuid == null) continue;
 
-                        final PlayerStat loserData = PlayerStat.getPlayerStats(pLoserUuid.toString());
-
-                        // This is ugly and far (furthest) from perfect but better than no attempt at all...
-                        if (loserData == null) {
-                            server.getScheduler().runTaskAsynchronously(plugin, () -> {
-                                // Load player data
-                                PlayerStat pStats = new PlayerStat(pLoserUuid, server.getOfflinePlayer(pLoserUuid).getName());
-                                // Load player data
-                                pStats.loadStats(() -> {
-                                    pStats.setLosts(pStats.getLosses() + 1);
-                                    pStats.saveStats(() -> PlayerStat.removePlayer(pStats.getId()));
-                                });
-                            });
-                        } else {
-                            if (debug) {
-                                Util.get().logToFile(getDebugName(gameMap) + ChatColor.YELLOW + "Adding loss to " + pLoserUuid);
-                            }
-
-                            loserData.setLosts(loserData.getLosses() + 1);
+                        if (debug) {
+                            Util.get().logToFile(getDebugName(gameMap) + ChatColor.YELLOW + "Adding loss to " + pLoserUuid);
                         }
+                        // Updates cached stats, or loads, updates and saves the stats of players that left
+                        OfflineStatUpdater.update(pLoserUuid, stats -> stats.setLosts(stats.getLosses() + 1));
                     }
                 }
             }
@@ -713,6 +702,7 @@ public class MatchManager {
                         Util.get().surroundParticles(pWinner, 1, particles, 8, 0);
                     }
                     pWinner.sendMessage(new Messaging.MessageFormatter()
+                            .setVariable("score", gameMap.getEloTracker().formatChange(pWinner.getUniqueId()))
                             .setVariable("map", gameMap.getName()).format("game.won"));
                 }
             }
@@ -727,6 +717,8 @@ public class MatchManager {
                 }
             }
         }
+        // [Play again] [Leave] for everyone still in the map
+        AutoJoinManager.onGameEnded(gameMap);
         this.endGame(gameMap);
     }
 
@@ -763,6 +755,11 @@ public class MatchManager {
                     }
                     // Clear timer if done countdown or no players are online
                     this.cancel();
+                    // Everyone still in the match (players and spectators) goes to the next game in single-server mode
+                    final List<UUID> requeue = new ArrayList<>(gameMap.getSpectators());
+                    for (Player p : gameMap.getAlivePlayers()) {
+                        if (p != null) requeue.add(p.getUniqueId());
+                    }
                     // Clear Spectators
                     ImmutableList<UUID> spectatorUUIDs = ImmutableList.copyOf(gameMap.getSpectators());
                     for (final UUID uuid : spectatorUUIDs) {
@@ -787,6 +784,10 @@ public class MatchManager {
                             SkyWarsReloaded.get().getPlayerManager().removePlayer(player, PlayerRemoveReason.PLAYER_QUIT_GAME, null, false);
                             // MatchManager.this.removeAlivePlayer(player, DamageCause.CUSTOM, true, true);
                         }
+                    }
+                    for (UUID uuid : requeue) {
+                        Player p = Bukkit.getPlayer(uuid);
+                        if (p != null) AutoJoinManager.onReturnedToLobby(p);
                     }
                     // Refresh map 5s after clearing all players in case some plugins do bad things
                     new BukkitRunnable() {

@@ -103,3 +103,20 @@ leaderboard:
       - item:DIAMOND
       locations:
   
+  elo:
+    leaders:
+      format:
+      - item:DIAMOND
+      - '&6Top Players - ELO'
+      - '&61st {player_1} - &b{elo_1}'
+      - '&62nd {player_2} - &b{elo_2}'
+      - '&63rd {player_3} - &b{elo_3}'
+      - '&64th {player_4} - &b{elo_4}'
+      - '&65th {player_5} - &b{elo_5}'
+      - '&66th {player_6} - &b{elo_6}'
+      - '&67th {player_7} - &b{elo_7}'
+      - '&68th {player_8} - &b{elo_8}'
+      - '&69th {player_9} - &b{elo_9}'
+      - '&610th {player_10} - &b{elo_10}'
+      - item:DIAMOND
+      locations:

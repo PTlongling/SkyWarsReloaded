@@ -37,6 +37,10 @@ public class SWStatsCmd extends BaseCmd {
                     .setVariable("deaths", "" + playerData.getDeaths()).format("stats.kill-death"));
             player.sendMessage(new Messaging.MessageFormatter().setVariable("xp", "" + playerData.getXp())
                     .format("stats.xp"));
+            player.sendMessage(new Messaging.MessageFormatter().setVariable("elo", "" + playerData.getElo())
+                    .format("stats.elo"));
+            player.sendMessage(new Messaging.MessageFormatter().setVariable("runcount", "" + playerData.getRunCount())
+                    .format("stats.runcount"));
             player.sendMessage(new Messaging.MessageFormatter().format("stats.header"));
         } else {
             player.sendMessage(new Messaging.MessageFormatter().format("stats.not-ready"));

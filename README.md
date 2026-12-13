@@ -2,6 +2,13 @@
 
 *Created by [Devmart](https://devmart.net).*
 
+> **二次开发 / Secondary development: Skyearth1**
+>
+> This fork adds features ported from a customized 4.1.3 build, configured in `ext_config.yml`:
+> damage display (`/shon`, `/shoff`), bow/fishing-rod hit messages, bow kill broadcast, kill title,
+> run count (`runcount`) and ELO rating (stats, leaderboard, signs, holograms, placeholders).
+> Use `/sw info` to show the plugin and author information.
+
 The most popular Skywars plugin ever built for Spigot and Bukkit!
 
 This plugin is a continuation of the original SkyWars plugin created by Walrusone (v4.1.3).

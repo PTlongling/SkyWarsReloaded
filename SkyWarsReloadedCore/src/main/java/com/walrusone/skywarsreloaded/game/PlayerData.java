@@ -1,6 +1,7 @@
 package com.walrusone.skywarsreloaded.game;
 
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
+import com.walrusone.skywarsreloaded.managers.AutoJoinManager;
 import com.walrusone.skywarsreloaded.managers.PlayerStat;
 import com.walrusone.skywarsreloaded.utilities.Tagged;
 import com.walrusone.skywarsreloaded.utilities.Util;
@@ -152,7 +153,8 @@ public class PlayerData {
             if (SkyWarsReloaded.getCfg().debugEnabled()) {
                 Util.get().logToFile(ChatColor.RED + "[skywars] " + ChatColor.YELLOW + "Finished restoring " + player.getName() + ". Teleporting to Spawn");
             }
-            if (SkyWarsReloaded.getCfg().bungeeMode()) {
+            // Bungee mode: the player leaves this server, so drop the cached stats - unless they chose to play again here
+            if (SkyWarsReloaded.getCfg().bungeeMode() && !AutoJoinManager.isStaying(player.getUniqueId())) {
                 new BukkitRunnable() {
                     @Override
                     public void run() {
@@ -183,7 +185,11 @@ public class PlayerData {
     }
 
     public void setTaggedBy(Player player) {
-        taggedBy = new Tagged(player, System.currentTimeMillis());
+        setTaggedBy(player, false);
+    }
+
+    public void setTaggedBy(Player player, boolean projectile) {
+        taggedBy = new Tagged(player, System.currentTimeMillis(), projectile);
     }
 
     // UTILS
@@ -219,10 +225,16 @@ public class PlayerData {
         player.setFlying(false);
         beingRestored = false;
         if (!player.isOnline()) return;
-        if (SkyWarsReloaded.getCfg().bungeeMode())
-            connectToBungeeLobby(player);
-        else
+        if (SkyWarsReloaded.getCfg().bungeeMode()) {
+            if (AutoJoinManager.isStaying(player.getUniqueId())) {
+                // Chose to play again on this server: stay, use the local spawn if one is set
+                if (SkyWarsReloaded.getCfg().getSpawn() != null) teleportToBukkitLobby(player);
+            } else {
+                connectToBungeeLobby(player);
+            }
+        } else {
             teleportToBukkitLobby(player);
+        }
     }
 
     public void connectToBungeeLobby(Player player) {

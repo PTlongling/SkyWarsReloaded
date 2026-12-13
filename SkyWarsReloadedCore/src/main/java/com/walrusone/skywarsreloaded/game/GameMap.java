@@ -125,6 +125,7 @@ public class GameMap {
     private boolean customJoinMenuIcon = false;
     private ItemStack customJoinMenuItem = null;
     private CoordLoc waitingLobbySpawn;
+    private final EloTracker eloTracker = new EloTracker(this);
 
     public GameMap(final String name) {
         this.name = name;
@@ -1182,6 +1183,7 @@ public class GameMap {
         waitingPlayers.clear();
         spectators.clear();
         playerKills.clear();
+        eloTracker.clear();
         if (SkyWarsReloaded.getCfg().kitVotingEnabled()) {
             kitVoteOption.restore();
         }
@@ -2086,6 +2088,10 @@ public class GameMap {
 
     public List<String> getWinners() {
         return winners;
+    }
+
+    public EloTracker getEloTracker() {
+        return eloTracker;
     }
 
     public GameBoard getGameBoard() {

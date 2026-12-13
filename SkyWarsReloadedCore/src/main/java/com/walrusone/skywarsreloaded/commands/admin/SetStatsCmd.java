@@ -118,6 +118,27 @@ public class SetStatsCmd extends BaseCmd {
                         } else {
                             sender.sendMessage(new Messaging.MessageFormatter().format("command.must-be-int"));
                         }
+                    } else if (stat.equalsIgnoreCase("elo") || stat.equalsIgnoreCase("runcount")) {
+                        if (Util.get().isInteger(args[4])) {
+                            if ((method.equalsIgnoreCase("set")) || (method.equalsIgnoreCase("add")) || (method.equalsIgnoreCase("remove"))) {
+                                int value = Integer.parseInt(args[4]);
+                                boolean isElo = stat.equalsIgnoreCase("elo");
+                                int currentValue = isElo ? pStat.getElo() : pStat.getRunCount();
+                                int newValue = getNewValue(method, currentValue, value);
+                                if (isElo) {
+                                    pStat.setElo(newValue);
+                                } else {
+                                    pStat.setRunCount(newValue);
+                                }
+                                DataStorage.get().saveStats(pStat);
+                                sender.sendMessage(new Messaging.MessageFormatter().setVariable("player", args[1])
+                                        .setVariable("stat", stat).setVariable("amount", "" + newValue).format("command.setstat"));
+                            } else {
+                                sender.sendMessage(new Messaging.MessageFormatter().format("command.method-must-be"));
+                            }
+                        } else {
+                            sender.sendMessage(new Messaging.MessageFormatter().format("command.must-be-int"));
+                        }
                     } else if (args[2].equalsIgnoreCase("pareffect")) {
                         if (ParticleEffectOption.getPlayerOptionByKey(args[3]) != null) {
                             pStat.setParticleEffect(args[3].toLowerCase());

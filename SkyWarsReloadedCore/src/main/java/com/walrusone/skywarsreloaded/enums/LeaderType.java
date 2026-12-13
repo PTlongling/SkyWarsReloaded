@@ -5,7 +5,8 @@ public enum LeaderType {
     LOSSES,
     KILLS,
     DEATHS,
-    XP;
+    XP,
+    ELO;
 
     public static LeaderType matchType(String string) {
         for (LeaderType type : LeaderType.values()) {

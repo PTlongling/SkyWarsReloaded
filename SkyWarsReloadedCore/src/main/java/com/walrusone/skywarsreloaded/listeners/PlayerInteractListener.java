@@ -1,5 +1,6 @@
 package com.walrusone.skywarsreloaded.listeners;
 
+import com.walrusone.skywarsreloaded.managers.AutoJoinManager;
 import com.google.common.collect.Lists;
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
 import com.walrusone.skywarsreloaded.enums.ChestPlacementType;
@@ -314,6 +315,8 @@ public class PlayerInteractListener implements Listener {
                             @Override
                             public void run() {
                                 SkyWarsReloaded.get().getPlayerManager().removePlayer(player, PlayerRemoveReason.PLAYER_QUIT_GAME, null, true);
+                                // Single-server mode: leaving the game means leaving the server
+                                AutoJoinManager.afterVoluntaryLeave(player, true);
                                 // MatchManager.get().removeAlivePlayer(player, DamageCause.CUSTOM, true, true);
                             }
                         }.runTaskLater(SkyWarsReloaded.get(), 1);

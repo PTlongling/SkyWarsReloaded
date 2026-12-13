@@ -3,9 +3,11 @@ package com.walrusone.skywarsreloaded.listeners;
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
 import com.walrusone.skywarsreloaded.enums.GameType;
 import com.walrusone.skywarsreloaded.game.GameMap;
+import com.walrusone.skywarsreloaded.managers.AutoJoinManager;
 import com.walrusone.skywarsreloaded.managers.GameMapManager;
 import com.walrusone.skywarsreloaded.managers.MatchManager;
 import com.walrusone.skywarsreloaded.managers.PlayerStat;
+import com.walrusone.skywarsreloaded.utilities.ExtConfig;
 import com.walrusone.skywarsreloaded.utilities.Util;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -67,6 +69,19 @@ public class PlayerJoinListener implements Listener {
 
         // Load player data
         pStats.loadStats(() -> {
+            // Tell the player whether the damage display is on (runs on the main thread)
+            ExtConfig ext = ExtConfig.get();
+            if (ext.isDamageTitleEnabled() && ext.isJoinNotifyEnabled()) {
+                Bukkit.getScheduler().runTask(SkyWarsReloaded.get(), () -> {
+                    if (player.isOnline()) {
+                        player.sendMessage(ExtConfig.color(pStats.isShowDamage() ? ext.getShonNotify() : ext.getShoffNotify()));
+                    }
+                });
+            }
+            // Single-server mode: put the player into a game (runs on the main thread)
+            Bukkit.getScheduler().runTask(SkyWarsReloaded.get(), () -> {
+                if (player.isOnline()) AutoJoinManager.onServerJoin(player);
+            });
             // Not allowed? Stop.
             if (!postLoadStats(player)) return;
             // Send updater message if the player was allowed to join

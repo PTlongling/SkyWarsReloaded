@@ -1,5 +1,6 @@
 package com.walrusone.skywarsreloaded.listeners;
 
+import com.walrusone.skywarsreloaded.managers.AutoJoinManager;
 import com.walrusone.skywarsreloaded.SkyWarsReloaded;
 import com.walrusone.skywarsreloaded.enums.PlayerRemoveReason;
 import com.walrusone.skywarsreloaded.game.GameMap;
@@ -84,6 +85,7 @@ public class SpectateListener implements org.bukkit.event.Listener {
             player.closeInventory();
             SkyWarsReloaded.get().getPlayerManager().removePlayer(
                     player, PlayerRemoveReason.PLAYER_QUIT_GAME, null, false);
+            AutoJoinManager.afterVoluntaryLeave(player, true);
         } else if ((slot >= 9) && (slot <= 35)) {
             player.closeInventory();
             ItemStack item = e.getCurrentItem();
